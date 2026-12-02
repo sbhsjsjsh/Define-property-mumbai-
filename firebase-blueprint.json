@@ -1,0 +1,167 @@
+{
+  "entities": {
+    "Inquiry": {
+      "title": "Buyer Inquiry",
+      "description": "Lead submission from a Mumbai real estate prospective buyer or investor.",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Full name of the prospective buyer."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20,
+          "pattern": "^[0-9+\\-\\s()]{8,20}$",
+          "description": "Contact phone or WhatsApp number."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional email address."
+        },
+        "preferredLocality": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Target Mumbai locality."
+        },
+        "propertyInterest": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Requested configuration or property type."
+        },
+        "budgetRange": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Buyer budget bracket."
+        },
+        "sourceSlug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Website route or SEO slug where the inquiry originated."
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Optional buyer preferences."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["New", "Contacted", "Site Visit", "Closed"],
+          "description": "Lead workflow state managed by admin."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the inquiry was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the inquiry was last updated."
+        }
+      },
+      "required": [
+        "fullName",
+        "phone",
+        "email",
+        "preferredLocality",
+        "propertyInterest",
+        "budgetRange",
+        "sourceSlug",
+        "message",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SeoPage": {
+      "title": "SEO Property Page",
+      "description": "Crawlable Mumbai real estate SEO landing page published dynamically to Firestore and sitemap.xml.",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "description": "URL slug matching the document ID."
+        },
+        "title": { "type": "string", "minLength": 10, "maxLength": 120 },
+        "metaTitle": { "type": "string", "minLength": 10, "maxLength": 90 },
+        "metaDescription": { "type": "string", "minLength": 40, "maxLength": 180 },
+        "locality": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "microMarket": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "bhkType": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "priceRange": { "type": "string", "minLength": 3, "maxLength": 60 },
+        "carpetAreaRange": { "type": "string", "minLength": 3, "maxLength": 60 },
+        "ratePerSqFt": { "type": "string", "minLength": 3, "maxLength": 60 },
+        "possessionStatus": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "heroImage": { "type": "string", "minLength": 5, "maxLength": 200 },
+        "summary": { "type": "string", "minLength": 20, "maxLength": 600 },
+        "highlights": { "type": "array" },
+        "sections": { "type": "array" },
+        "faqs": { "type": "array" },
+        "relatedSlugs": { "type": "array" },
+        "published": { "type": "boolean" },
+        "publishedAt": { "type": "string", "minLength": 8, "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "slug",
+        "title",
+        "metaTitle",
+        "metaDescription",
+        "locality",
+        "microMarket",
+        "bhkType",
+        "priceRange",
+        "carpetAreaRange",
+        "ratePerSqFt",
+        "possessionStatus",
+        "heroImage",
+        "summary",
+        "highlights",
+        "sections",
+        "faqs",
+        "relatedSlugs",
+        "published",
+        "publishedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "Admin Allowlist Record",
+      "description": "Server-managed administrator role marker.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin"] }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Publicly creatable buyer lead inquiries; PII strictly readable and manageable only by verified admins."
+    },
+    "/seo_pages/{slugId}": {
+      "schema": { "$ref": "#/entities/SeoPage" },
+      "description": "Publicly readable published Mumbai SEO landing pages; writable only by verified admins."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Read-own-only admin allowlist documents; client writes denied."
+    }
+  }
+}

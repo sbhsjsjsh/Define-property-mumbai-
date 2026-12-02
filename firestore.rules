@@ -1,0 +1,173 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny all paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    // Zero-DB-read admin check safe for allow list (Pillar 8 cost optimization)
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() &&
+        request.auth.token.email == 'shakirimam81@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() ||
+        (isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidId(id) {
+      return id is string &&
+        id.size() >= 1 &&
+        id.size() <= 128 &&
+        id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSlugId(id) {
+      return id is string &&
+        id.size() >= 3 &&
+        id.size() <= 120 &&
+        id.matches('^[a-z0-9]+(?:-[a-z0-9]+)*$');
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll([
+          'fullName', 'phone', 'email', 'preferredLocality',
+          'propertyInterest', 'budgetRange', 'sourceSlug',
+          'message', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'fullName', 'phone', 'email', 'preferredLocality',
+          'propertyInterest', 'budgetRange', 'sourceSlug',
+          'message', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100 &&
+        data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 20 && data.phone.matches('^[0-9+\\-\\s()]{8,20}$') &&
+        data.email is string && data.email.size() <= 120 &&
+        data.preferredLocality is string && data.preferredLocality.size() >= 2 && data.preferredLocality.size() <= 80 &&
+        data.propertyInterest is string && data.propertyInterest.size() >= 2 && data.propertyInterest.size() <= 120 &&
+        data.budgetRange is string && data.budgetRange.size() >= 2 && data.budgetRange.size() <= 60 &&
+        data.sourceSlug is string && data.sourceSlug.size() >= 1 && data.sourceSlug.size() <= 160 &&
+        data.message is string && data.message.size() <= 1000 &&
+        data.status is string && data.status in ['New', 'Contacted', 'Site Visit', 'Closed'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSeoPage(data, slugId) {
+      return data.keys().hasAll([
+          'slug', 'title', 'metaTitle', 'metaDescription',
+          'locality', 'microMarket', 'bhkType', 'priceRange',
+          'carpetAreaRange', 'ratePerSqFt', 'possessionStatus',
+          'heroImage', 'summary', 'highlights', 'sections',
+          'faqs', 'relatedSlugs', 'published', 'publishedAt',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'slug', 'title', 'metaTitle', 'metaDescription',
+          'locality', 'microMarket', 'bhkType', 'priceRange',
+          'carpetAreaRange', 'ratePerSqFt', 'possessionStatus',
+          'heroImage', 'summary', 'highlights', 'sections',
+          'faqs', 'relatedSlugs', 'published', 'publishedAt',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.slug is string && data.slug == slugId && data.slug.size() >= 3 && data.slug.size() <= 120 &&
+        data.title is string && data.title.size() >= 10 && data.title.size() <= 120 &&
+        data.metaTitle is string && data.metaTitle.size() >= 10 && data.metaTitle.size() <= 90 &&
+        data.metaDescription is string && data.metaDescription.size() >= 40 && data.metaDescription.size() <= 180 &&
+        data.locality is string && data.locality.size() >= 2 && data.locality.size() <= 80 &&
+        data.microMarket is string && data.microMarket.size() >= 2 && data.microMarket.size() <= 100 &&
+        data.bhkType is string && data.bhkType.size() >= 2 && data.bhkType.size() <= 40 &&
+        data.priceRange is string && data.priceRange.size() >= 3 && data.priceRange.size() <= 60 &&
+        data.carpetAreaRange is string && data.carpetAreaRange.size() >= 3 && data.carpetAreaRange.size() <= 60 &&
+        data.ratePerSqFt is string && data.ratePerSqFt.size() >= 3 && data.ratePerSqFt.size() <= 60 &&
+        data.possessionStatus is string && data.possessionStatus.size() >= 2 && data.possessionStatus.size() <= 60 &&
+        data.heroImage is string && data.heroImage.size() >= 5 && data.heroImage.size() <= 200 &&
+        data.summary is string && data.summary.size() >= 20 && data.summary.size() <= 600 &&
+        data.highlights is list && data.highlights.size() >= 1 && data.highlights.size() <= 10 && data.highlights[0] is string &&
+        data.sections is list && data.sections.size() >= 1 && data.sections.size() <= 6 && data.sections[0] is map &&
+        data.faqs is list && data.faqs.size() >= 1 && data.faqs.size() <= 6 && data.faqs[0] is map &&
+        data.relatedSlugs is list && data.relatedSlugs.size() <= 8 &&
+        (data.relatedSlugs.size() == 0 || data.relatedSlugs[0] is string) &&
+        data.published is bool &&
+        data.publishedAt is string && data.publishedAt.size() >= 8 && data.publishedAt.size() <= 40 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    match /inquiries/{inquiryId} {
+      // PII strictly isolated to verified admins
+      allow get: if isValidId(inquiryId) && isAdmin();
+      allow list: if isBootstrappedAdmin();
+
+      // Public lead submission with strict schema, initial state, and server timestamp checks
+      allow create: if isValidId(inquiryId) &&
+        isValidInquiry(incoming()) &&
+        incoming().status == 'New' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      // Admin status updates only; immutable contact & createdAt fields locked
+      allow update: if isValidId(inquiryId) &&
+        isValidInquiry(incoming()) &&
+        isAdmin() &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+      allow delete: if isValidId(inquiryId) && isAdmin();
+    }
+
+    match /seo_pages/{slugId} {
+      // Published SEO pages readable by Googlebot & public visitors; drafts admin-only
+      allow get: if isValidSlugId(slugId) &&
+        (existing().published == true || isAdmin());
+
+      allow list: if resource.data.published == true || isBootstrappedAdmin();
+
+      allow create: if isValidSlugId(slugId) &&
+        isValidSeoPage(incoming(), slugId) &&
+        isAdmin() &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidSlugId(slugId) &&
+        isValidSeoPage(incoming(), slugId) &&
+        isAdmin() &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'metaTitle', 'metaDescription', 'locality', 'microMarket',
+          'bhkType', 'priceRange', 'carpetAreaRange', 'ratePerSqFt',
+          'possessionStatus', 'heroImage', 'summary', 'highlights',
+          'sections', 'faqs', 'relatedSlugs', 'published', 'publishedAt',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidSlugId(slugId) && isAdmin();
+    }
+
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && isVerifiedUser() && request.auth.uid == userId;
+      allow list, create, update, delete: if false;
+    }
+  }
+}

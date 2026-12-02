@@ -1,0 +1,6 @@
+{
+  "name": "Define Property Mumbai",
+  "description": "Mumbai real estate advisory specializing in Dadar, Prabhadevi, Worli, and Bandra residential properties with MahaRERA-verified listings and market guides.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
