@@ -36,6 +36,8 @@ import {
   Globe,
   Copy,
   Check,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import {
   auth,
@@ -156,6 +158,7 @@ export default function AdminDashboardClient() {
   const [authMode, setAuthMode] = useState<'loading' | 'env' | 'claimed' | 'unclaimed'>('loading');
   const [adminToken, setAdminToken] = useState<string | null>(null);
   const [passwordInput, setPasswordInput] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [authBusy, setAuthBusy] = useState(false);
 
@@ -676,20 +679,34 @@ export default function AdminDashboardClient() {
               >
                 Admin Passcode
               </label>
-              <input
-                id="admin-passcode"
-                type="password"
-                required
-                autoComplete="current-password"
-                value={passwordInput}
-                onChange={(e) => setPasswordInput(e.target.value)}
-                placeholder={
-                  authMode === 'unclaimed'
-                    ? 'Enter your passcode (min. 6 characters)'
-                    : 'Enter admin passcode'
-                }
-                className="w-full min-h-[44px] px-3.5 py-2.5 text-sm text-zinc-950 bg-zinc-50 border border-zinc-300 rounded-md focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-900"
-              />
+              <div className="relative">
+                <input
+                  id="admin-passcode"
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  autoComplete="current-password"
+                  value={passwordInput}
+                  onChange={(e) => setPasswordInput(e.target.value)}
+                  placeholder={
+                    authMode === 'unclaimed'
+                      ? 'Enter your passcode (min. 6 characters)'
+                      : 'Enter admin passcode'
+                  }
+                  className="w-full min-h-[44px] pl-3.5 pr-11 py-2.5 text-sm text-zinc-950 bg-zinc-50 border border-zinc-300 rounded-md focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-900"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide passcode' : 'Show passcode'}
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-9 h-9 text-zinc-500 hover:text-zinc-900 rounded-md transition-colors"
+                >
+                  {showPassword ? (
+                    <EyeOff className="w-4 h-4" />
+                  ) : (
+                    <Eye className="w-4 h-4" />
+                  )}
+                </button>
+              </div>
             </div>
 
             <button
