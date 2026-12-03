@@ -1,4 +1,5 @@
 import firebaseConfig from '../firebase-applet-config.json';
+import { BATCH_2_SEO_PAGES } from './seo-pages-batch-2';
 
 export interface SeoPageSection {
   heading: string;
@@ -96,6 +97,62 @@ export const MUMBAI_LOCALITIES = [
     avgRate: '₹28,000 – ₹38,000 / sq.ft',
     summary:
       'Large-format master-planned townships connected via the Eastern Freeway, Monorail, and upcoming Metro Line 4.',
+    image: '/images/hero-mumbai-skyline.jpg',
+  },
+  {
+    name: 'Mahim West',
+    slug: 'mahim-west',
+    avgRate: '₹46,000 – ₹58,000 / sq.ft',
+    summary:
+      'Coastal residences between Shivaji Park and Bandra Causeway with Mahim Bay views and Metro Line 3 connectivity.',
+    image: '/images/locality-dadar.jpg',
+  },
+  {
+    name: 'Parel',
+    slug: 'parel',
+    avgRate: '₹44,000 – ₹58,000 / sq.ft',
+    summary:
+      'Gated luxury high-rise clusters minutes from Lower Parel offices, Eastern Freeway, and premier hospitals.',
+    image: '/images/hero-mumbai-skyline.jpg',
+  },
+  {
+    name: 'Sion East',
+    slug: 'sion-east',
+    avgRate: '₹31,000 – ₹40,000 / sq.ft',
+    summary:
+      'Strategic Island City gateway offering 10-minute elevated connectivity to BKC and Eastern Express Highway.',
+    image: '/images/locality-dadar.jpg',
+  },
+  {
+    name: 'Sewri',
+    slug: 'sewri',
+    avgRate: '₹38,000 – ₹48,000 / sq.ft',
+    summary:
+      'High-growth eastern harbourfront anchored by the Atal Setu (MTHL) interchange and upcoming Sewri–Worli Connector.',
+    image: '/images/hero-mumbai-skyline.jpg',
+  },
+  {
+    name: 'Byculla',
+    slug: 'byculla',
+    avgRate: '₹45,000 – ₹62,000 / sq.ft',
+    summary:
+      'South Mumbai gated towers overlooking the 53-acre Rani Baug botanical reserve with rapid Fort & Lower Parel access.',
+    image: '/images/locality-worli.jpg',
+  },
+  {
+    name: 'Khar West',
+    slug: 'khar-west',
+    avgRate: '₹62,000 – ₹84,000 / sq.ft',
+    summary:
+      'Leafy low-density boutique apartments across 14th–19th Road walking distance from Khar Gymkhana and Carter Road.',
+    image: '/images/locality-bandra.jpg',
+  },
+  {
+    name: 'Bandra East',
+    slug: 'bandra-east',
+    avgRate: '₹52,000 – ₹68,000 / sq.ft',
+    summary:
+      'Walk-to-BKC master-planned luxury gated residences minutes from Jio World Centre, Sea Link, and international schools.',
     image: '/images/hero-mumbai-skyline.jpg',
   },
 ] as const;
@@ -650,6 +707,7 @@ export const SEED_SEO_PAGES: SeoPropertyPage[] = [
     publishedAt: '2026-12-02',
     source: 'seed',
   },
+  ...BATCH_2_SEO_PAGES,
 ];
 
 function mapFirestoreDocToSeoPage(data: Record<string, unknown>): SeoPropertyPage | null {

@@ -267,7 +267,7 @@ export default async function HomePage() {
               </p>
             </div>
             <div className="divide-y divide-zinc-200">
-              {MUMBAI_LOCALITIES.slice(3).map((loc) => (
+              {MUMBAI_LOCALITIES.slice(3, 8).map((loc) => (
                 <div
                   key={loc.slug}
                   className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1"
@@ -286,6 +286,16 @@ export default async function HomePage() {
                   </span>
                 </div>
               ))}
+            </div>
+            <div className="pt-3 mt-2 border-t border-zinc-100 flex items-center justify-between text-xs text-zinc-500">
+              <span>Showing 5 of {MUMBAI_LOCALITIES.length} tracked Mumbai micro-markets</span>
+              <Link
+                href="/localities"
+                className="font-medium text-blue-900 hover:text-blue-950 inline-flex items-center gap-1 whitespace-nowrap"
+              >
+                <span>All {MUMBAI_LOCALITIES.length} Rates</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
           </div>
         </div>
