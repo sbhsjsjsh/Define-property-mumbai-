@@ -34,6 +34,8 @@ import {
   ShieldCheck,
   Table2,
   Globe,
+  Copy,
+  Check,
 } from 'lucide-react';
 import {
   auth,
@@ -44,7 +46,8 @@ import {
 } from '@/lib/firebase';
 import { SEED_SEO_PAGES, SeoPropertyPage } from '@/lib/seo-pages';
 import { CURATED_SEO_BATCHES, generateCustom10PageBatch } from '@/lib/seo-batches';
-import { SITE_CONFIG } from '@/lib/site-config';
+import { absoluteUrl, SITE_CONFIG } from '@/lib/site-config';
+import BrandLogo from '@/components/BrandLogo';
 
 interface InquiryRecord {
   id: string;
@@ -61,6 +64,69 @@ interface InquiryRecord {
 }
 
 type AdminTab = 'inquiries' | 'seo';
+
+interface WebsiteSeoRow {
+  path: string;
+  fullUrl: string;
+  category: 'Core Page' | 'Property Guide';
+  locality: string;
+  metaTitle: string;
+  metaDescription: string;
+  publishedAt: string;
+}
+
+const CORE_SITE_SEO_PAGES: WebsiteSeoRow[] = [
+  {
+    path: '/',
+    fullUrl: absoluteUrl('/'),
+    category: 'Core Page',
+    locality: 'Mumbai (Home)',
+    metaTitle: 'Define Property Mumbai | Dadar, Worli & Bandra Real Estate Advisory',
+    metaDescription:
+      'MahaRERA-verified 2 BHK, 3 BHK, and 4 BHK residential properties across Dadar West, Prabhadevi, Worli, Bandra, and Lower Parel. Direct developer pricing and private tours.',
+    publishedAt: 'Core Route',
+  },
+  {
+    path: '/properties',
+    fullUrl: absoluteUrl('/properties'),
+    category: 'Core Page',
+    locality: 'All Mumbai',
+    metaTitle: 'Mumbai Residential Properties & Locality Guides | Define Property Mumbai',
+    metaDescription:
+      'Browse all MahaRERA-verified 2 BHK, 3 BHK, and 4 BHK property guides across Dadar West, Prabhadevi, Worli, Bandra West, Lower Parel, Matunga, and Wadala.',
+    publishedAt: 'Core Route',
+  },
+  {
+    path: '/localities',
+    fullUrl: absoluteUrl('/localities'),
+    category: 'Core Page',
+    locality: 'Mumbai Micro-Markets',
+    metaTitle: 'Mumbai Residential Localities & Micro-Market Rate Guide | Define Property Mumbai',
+    metaDescription:
+      'Compare 2026 residential property rates across Dadar West, Dadar East, Prabhadevi, Worli, Bandra West, Matunga East, Lower Parel, and Wadala East.',
+    publishedAt: 'Core Route',
+  },
+  {
+    path: '/about',
+    fullUrl: absoluteUrl('/about'),
+    category: 'Core Page',
+    locality: 'Dadar West Office',
+    metaTitle: 'About Define Property Mumbai | MahaRERA Advisory in Dadar West',
+    metaDescription:
+      'Learn about Define Property, our Dadar West advisory desk, MahaRERA verification workflow, and transparent zero-brokerage developer consultation across Mumbai.',
+    publishedAt: 'Core Route',
+  },
+  {
+    path: '/contact',
+    fullUrl: absoluteUrl('/contact'),
+    category: 'Core Page',
+    locality: 'Lead Consultation',
+    metaTitle: 'Contact & Book Mumbai Site Visit | Define Property Dadar',
+    metaDescription:
+      'Contact Define Property in Dadar West to request MahaRERA floor plans, direct builder price sheets, and private residential site tours across Mumbai.',
+    publishedAt: 'Core Route',
+  },
+];
 
 const STATUS_OPTIONS: InquiryRecord['status'][] = [
   'New',
@@ -106,7 +172,7 @@ export default function AdminDashboardClient() {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'All' | InquiryRecord['status']>('All');
 
-  // SEO Pages Publisher State
+  // SEO Pages Publisher & Directory State
   const [firestorePages, setFirestorePages] = useState<SeoPropertyPage[]>([]);
   const [selectedBatchId, setSelectedBatchId] = useState<string>(CURATED_SEO_BATCHES[0].id);
   const [customLocality, setCustomLocality] = useState('');
@@ -114,6 +180,9 @@ export default function AdminDashboardClient() {
   const [publishing, setPublishing] = useState(false);
   const [publishMessage, setPublishMessage] = useState<string | null>(null);
   const [publishError, setPublishError] = useState<string | null>(null);
+  const [seoSearch, setSeoSearch] = useState('');
+  const [seoCategoryFilter, setSeoCategoryFilter] = useState<'All' | 'Core Page' | 'Property Guide'>('All');
+  const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
 
   const isFirebaseAdmin =
     Boolean(fbUser?.emailVerified) &&
@@ -254,6 +323,39 @@ export default function AdminDashboardClient() {
       b.publishedAt.localeCompare(a.publishedAt)
     );
   }, [activeFirestorePages]);
+
+  const allWebsitePages = useMemo<WebsiteSeoRow[]>(() => {
+    const dynamicRows: WebsiteSeoRow[] = allCombinedSeoPages.map((page) => {
+      const path = `/properties/${page.slug}`;
+      return {
+        path,
+        fullUrl: absoluteUrl(path),
+        category: 'Property Guide',
+        locality: page.locality,
+        metaTitle: page.metaTitle,
+        metaDescription: page.metaDescription,
+        publishedAt: page.publishedAt,
+      };
+    });
+    return [...CORE_SITE_SEO_PAGES, ...dynamicRows];
+  }, [allCombinedSeoPages]);
+
+  const filteredWebsitePages = useMemo(() => {
+    const q = seoSearch.trim().toLowerCase();
+    return allWebsitePages.filter((row) => {
+      if (seoCategoryFilter !== 'All' && row.category !== seoCategoryFilter) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        row.path.toLowerCase().includes(q) ||
+        row.fullUrl.toLowerCase().includes(q) ||
+        row.locality.toLowerCase().includes(q) ||
+        row.metaTitle.toLowerCase().includes(q) ||
+        row.metaDescription.toLowerCase().includes(q)
+      );
+    });
+  }, [allWebsitePages, seoSearch, seoCategoryFilter]);
 
   const filteredInquiries = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
@@ -484,14 +586,63 @@ export default function AdminDashboardClient() {
     void publishTenPages(generated);
   }
 
+  function handleCopyUrl(url: string) {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      void navigator.clipboard.writeText(url);
+      setCopiedUrl(url);
+      setTimeout(() => {
+        setCopiedUrl((current) => (current === url ? null : current));
+      }, 2000);
+    }
+  }
+
+  function handleExportSeoCsv() {
+    const headers = [
+      'Category',
+      'Locality',
+      'Slug Path',
+      'Full Live URL',
+      'Meta Title',
+      'Meta Description',
+      'Published',
+    ];
+    const lines = [
+      headers.join(','),
+      ...filteredWebsitePages.map((row) =>
+        [
+          row.category,
+          row.locality,
+          row.path,
+          row.fullUrl,
+          row.metaTitle,
+          row.metaDescription,
+          row.publishedAt,
+        ]
+          .map((v) => escapeCsv(v || ''))
+          .join(',')
+      ),
+    ];
+
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `define-property-seo-urls-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   // Gate 1: Admin Passcode Screen
   if (!adminToken) {
     return (
-      <div className="max-w-md mx-auto my-14 sm:my-20 px-4">
+      <div className="max-w-md mx-auto my-12 sm:my-20 px-4">
         <div className="bg-white border border-zinc-200 rounded-xl p-6 sm:p-8 space-y-6">
-          <div className="space-y-2">
-            <div className="w-10 h-10 rounded-lg bg-zinc-100 flex items-center justify-center text-blue-900">
-              <Lock className="w-5 h-5" />
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <BrandLogo variant="light" size="sm" />
+              <span className="w-9 h-9 rounded-lg bg-zinc-100 flex items-center justify-center text-blue-900">
+                <Lock className="w-4 h-4" />
+              </span>
             </div>
             <h1 className="font-display text-2xl font-bold tracking-tight text-zinc-950">
               {authMode === 'unclaimed'
@@ -651,25 +802,25 @@ export default function AdminDashboardClient() {
           </p>
         </div>
         <div className="bg-white p-5">
-          <p className="text-xs text-zinc-500">Live SEO Property Pages</p>
+          <p className="text-xs text-zinc-500">Total Live Website Pages</p>
           <p className="font-mono tabular-nums text-2xl font-semibold text-zinc-950 mt-1">
-            {allCombinedSeoPages.length}
+            {allWebsitePages.length}
           </p>
         </div>
         <div className="bg-white p-5">
           <p className="text-xs text-zinc-500">Canonical Sitemap Domain</p>
-          <p className="font-mono text-xs font-medium text-zinc-900 mt-2 truncate">
+          <p className="font-mono text-xs font-medium text-zinc-900 mt-2 break-all">
             {SITE_CONFIG.siteUrl}
           </p>
         </div>
       </div>
 
       {/* Segmented Workspace Tabs */}
-      <div className="inline-flex items-center gap-1 p-1 bg-zinc-100 border border-zinc-200 rounded-lg">
+      <div className="flex flex-wrap items-center gap-1 p-1 bg-zinc-100 border border-zinc-200 rounded-lg w-full sm:w-fit">
         <button
           type="button"
           onClick={() => setActiveTab('inquiries')}
-          className={`inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+          className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
             activeTab === 'inquiries'
               ? 'bg-white text-zinc-950 shadow-sm'
               : 'text-zinc-600 hover:text-zinc-950'
@@ -681,14 +832,14 @@ export default function AdminDashboardClient() {
         <button
           type="button"
           onClick={() => setActiveTab('seo')}
-          className={`inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+          className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
             activeTab === 'seo'
               ? 'bg-white text-zinc-950 shadow-sm'
               : 'text-zinc-600 hover:text-zinc-950'
           }`}
         >
           <Globe className="w-4 h-4" />
-          <span>SEO 10-Page Publisher ({allCombinedSeoPages.length})</span>
+          <span>All Pages &amp; SEO Table ({allWebsitePages.length})</span>
         </button>
       </div>
 
@@ -742,7 +893,95 @@ export default function AdminDashboardClient() {
           )}
 
           <div className="bg-white border border-zinc-200 rounded-xl overflow-hidden">
-            <div className="overflow-x-auto">
+            {/* Mobile-Friendly Inquiry Rows */}
+            <div className="md:hidden divide-y divide-zinc-200">
+              {inquiriesLoading ? (
+                <div className="p-8 text-center text-sm text-zinc-500">
+                  Loading real-time buyer inquiries...
+                </div>
+              ) : !isFirebaseAdmin ? (
+                <div className="p-8 text-center text-sm text-zinc-500">
+                  Sign in with your Google Admin account above to view live buyer inquiries.
+                </div>
+              ) : filteredInquiries.length === 0 ? (
+                <div className="p-8 text-center text-sm text-zinc-500">
+                  No buyer inquiries match your current filter.
+                </div>
+              ) : (
+                filteredInquiries.map((row) => (
+                  <div key={row.id} className="p-4 space-y-3 text-sm">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p className="font-semibold text-zinc-950">{row.fullName}</p>
+                        <p className="font-mono tabular-nums text-xs text-zinc-700 mt-0.5">
+                          {row.phone}
+                        </p>
+                        {row.email && (
+                          <p className="text-xs text-zinc-500 break-all">{row.email}</p>
+                        )}
+                      </div>
+                      <span className="font-mono tabular-nums text-xs text-zinc-500 shrink-0">
+                        {formatDate(row.createdAt)}
+                      </span>
+                    </div>
+
+                    <div className="space-y-1 text-xs text-zinc-700 bg-zinc-50 rounded-lg p-3">
+                      <p>
+                        <span className="font-semibold text-zinc-900">Requirement: </span>
+                        {row.preferredLocality} · {row.propertyInterest} ({row.budgetRange})
+                      </p>
+                      <p className="break-all">
+                        <span className="font-semibold text-zinc-900">Source Page: </span>
+                        <Link
+                          href={row.sourceSlug.startsWith('/') ? row.sourceSlug : '/'}
+                          target="_blank"
+                          className="font-mono text-blue-900 underline"
+                        >
+                          {row.sourceSlug}
+                        </Link>
+                      </p>
+                      {row.message && (
+                        <p>
+                          <span className="font-semibold text-zinc-900">Notes: </span>
+                          {row.message}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="flex items-center justify-between gap-3 pt-1">
+                      <select
+                        aria-label={`Status for ${row.fullName}`}
+                        value={row.status}
+                        onChange={(e) =>
+                          void handleUpdateStatus(
+                            row.id,
+                            e.target.value as InquiryRecord['status']
+                          )
+                        }
+                        className="flex-1 min-h-[44px] px-3 py-2 text-xs font-medium bg-zinc-50 border border-zinc-300 rounded-md"
+                      >
+                        {STATUS_OPTIONS.map((opt) => (
+                          <option key={opt} value={opt}>
+                            {opt}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() => void handleDeleteInquiry(row.id)}
+                        aria-label={`Delete inquiry from ${row.fullName}`}
+                        className="inline-flex items-center justify-center w-11 h-11 text-zinc-600 hover:text-red-700 border border-zinc-200 hover:bg-red-50 rounded-md transition-colors"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse min-w-[920px]">
                 <thead>
                   <tr className="border-b border-zinc-200 bg-zinc-50 text-xs font-semibold text-zinc-600">
@@ -786,15 +1025,15 @@ export default function AdminDashboardClient() {
                             {row.phone}
                           </p>
                           {row.email && (
-                            <p className="text-xs text-zinc-500">{row.email}</p>
+                            <p className="text-xs text-zinc-500 break-all">{row.email}</p>
                           )}
                         </td>
-                        <td className="py-3.5 px-4 space-y-1 max-w-[260px]">
+                        <td className="py-3.5 px-4 space-y-1 max-w-[280px]">
                           <p className="font-medium text-zinc-900">
                             {row.preferredLocality} · {row.propertyInterest}
                           </p>
                           {row.message && (
-                            <p className="text-xs text-zinc-600 line-clamp-2">
+                            <p className="text-xs text-zinc-600 whitespace-normal break-words">
                               {row.message}
                             </p>
                           )}
@@ -802,7 +1041,7 @@ export default function AdminDashboardClient() {
                         <td className="py-3.5 px-4 font-mono tabular-nums text-xs font-medium text-zinc-900 whitespace-nowrap">
                           {row.budgetRange}
                         </td>
-                        <td className="py-3.5 px-4 text-xs font-mono text-blue-900 max-w-[200px] truncate">
+                        <td className="py-3.5 px-4 text-xs font-mono text-blue-900 max-w-[220px] break-all">
                           <Link
                             href={row.sourceSlug.startsWith('/') ? row.sourceSlug : '/'}
                             target="_blank"
@@ -982,69 +1221,260 @@ export default function AdminDashboardClient() {
             </form>
           </div>
 
-          {/* All Published SEO URLs Table */}
+          {/* All Website Pages: Full-Text SEO Table (Mobile-Friendly + Desktop) */}
           <div className="bg-white border border-zinc-200 rounded-xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <h3 className="font-display text-base font-semibold text-zinc-950">
-                Live Crawlable SEO Pages ({allCombinedSeoPages.length})
-              </h3>
-              <div className="flex items-center gap-4 text-xs font-mono">
-                <a
-                  href="/robots.txt"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-blue-900 hover:underline"
-                >
-                  /robots.txt
-                </a>
-                <a
-                  href="/sitemap.xml"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-blue-900 hover:underline"
-                >
-                  /sitemap.xml
-                </a>
+            <div className="p-4 sm:px-6 sm:py-5 border-b border-zinc-200 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 className="font-display text-lg font-semibold text-zinc-950">
+                    All Website Pages &amp; SEO Metadata ({filteredWebsitePages.length} of{' '}
+                    {allWebsitePages.length})
+                  </h3>
+                  <p className="text-xs text-zinc-500 mt-0.5">
+                    Full untruncated slug URLs, live links, meta titles, and meta descriptions for every crawlable page.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-3 text-xs font-mono">
+                  <a
+                    href="/robots.txt"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-blue-900 hover:underline"
+                  >
+                    /robots.txt
+                  </a>
+                  <span aria-hidden="true" className="text-zinc-300">
+                    ·
+                  </span>
+                  <a
+                    href="/sitemap.xml"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-blue-900 hover:underline"
+                  >
+                    /sitemap.xml
+                  </a>
+                  <button
+                    type="button"
+                    onClick={handleExportSeoCsv}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 font-sans font-medium text-zinc-900 border border-zinc-300 hover:bg-zinc-100 rounded-md transition-colors whitespace-nowrap shrink-0"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Export SEO CSV</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div className="relative flex-1 max-w-md">
+                  <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="search"
+                    value={seoSearch}
+                    onChange={(e) => setSeoSearch(e.target.value)}
+                    placeholder="Filter by slug, locality, meta title, or description..."
+                    className="w-full min-h-[44px] pl-9 pr-3 py-2 text-sm bg-zinc-50 border border-zinc-300 rounded-md focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-900"
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {(['All', 'Core Page', 'Property Guide'] as const).map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setSeoCategoryFilter(cat)}
+                      className={`px-3.5 py-2 min-h-[40px] text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                        seoCategoryFilter === cat
+                          ? 'bg-blue-900 text-white'
+                          : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse min-w-[760px]">
+
+            {/* Mobile-Friendly Full-Text Stacked Table View (< md) */}
+            <div className="md:hidden divide-y divide-zinc-200">
+              {filteredWebsitePages.length === 0 ? (
+                <div className="p-8 text-center text-sm text-zinc-500">
+                  No website pages match your search filter.
+                </div>
+              ) : (
+                filteredWebsitePages.map((page, index) => (
+                  <div key={page.path} className="p-4 space-y-3.5">
+                    <div className="flex items-center justify-between gap-2 text-xs text-zinc-500">
+                      <span className="font-mono tabular-nums font-medium text-zinc-800">
+                        #{index + 1} · {page.category} · {page.locality}
+                      </span>
+                      <span className="font-mono tabular-nums">{page.publishedAt}</span>
+                    </div>
+
+                    <div className="space-y-1">
+                      <p className="text-xs font-semibold text-zinc-500">
+                        Slug &amp; Live Link
+                      </p>
+                      <p className="font-mono text-xs font-medium text-zinc-950 break-all">
+                        {page.path}
+                      </p>
+                      <a
+                        href={page.fullUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="block font-mono text-xs text-blue-900 underline break-all"
+                      >
+                        {page.fullUrl}
+                      </a>
+                    </div>
+
+                    <div className="space-y-1 pt-2 border-t border-zinc-100">
+                      <div className="flex items-center justify-between text-xs text-zinc-500">
+                        <span className="font-semibold">Meta Title</span>
+                        <span className="font-mono tabular-nums">
+                          {page.metaTitle.length} chars
+                        </span>
+                      </div>
+                      <p className="text-sm font-medium text-zinc-950 leading-snug whitespace-normal break-words">
+                        {page.metaTitle}
+                      </p>
+                    </div>
+
+                    <div className="space-y-1 pt-2 border-t border-zinc-100">
+                      <div className="flex items-center justify-between text-xs text-zinc-500">
+                        <span className="font-semibold">Meta Description</span>
+                        <span className="font-mono tabular-nums">
+                          {page.metaDescription.length} chars
+                        </span>
+                      </div>
+                      <p className="text-sm text-zinc-700 leading-relaxed whitespace-normal break-words">
+                        {page.metaDescription}
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2.5 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => handleCopyUrl(page.fullUrl)}
+                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 min-h-[44px] text-xs font-medium text-zinc-900 bg-zinc-100 hover:bg-zinc-200 rounded-md transition-colors"
+                      >
+                        {copiedUrl === page.fullUrl ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 text-emerald-700" />
+                            <span>Copied URL</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5" />
+                            <span>Copy Full URL</span>
+                          </>
+                        )}
+                      </button>
+                      <Link
+                        href={page.path}
+                        target="_blank"
+                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 min-h-[44px] text-xs font-medium text-white bg-blue-900 hover:bg-blue-950 rounded-md transition-colors"
+                      >
+                        <span>Open Page</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </Link>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Desktop Full-Text Table View (>= md) */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-zinc-200 bg-zinc-50 text-xs font-semibold text-zinc-600">
-                    <th className="py-3 px-4">Slug URL</th>
-                    <th className="py-3 px-4">Locality</th>
-                    <th className="py-3 px-4">Meta Title</th>
-                    <th className="py-3 px-4">Published</th>
-                    <th className="py-3 px-4 text-right">Preview</th>
+                    <th className="py-3.5 px-4 w-10">#</th>
+                    <th className="py-3.5 px-4 w-[28%]">Slug &amp; Live URL</th>
+                    <th className="py-3.5 px-4 w-[26%]">Meta Title (Full Text)</th>
+                    <th className="py-3.5 px-4 w-[34%]">Meta Description (Full Text)</th>
+                    <th className="py-3.5 px-4 text-right w-[12%]">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-200 text-xs">
-                  {allCombinedSeoPages.map((page) => (
-                    <tr key={page.slug} className="hover:bg-zinc-50/70">
-                      <td className="py-3 px-4 font-mono text-zinc-800">
-                        /properties/{page.slug}
-                      </td>
-                      <td className="py-3 px-4 text-zinc-700 whitespace-nowrap">
-                        {page.locality}
-                      </td>
-                      <td className="py-3 px-4 text-zinc-700 max-w-[300px] truncate">
-                        {page.metaTitle}
-                      </td>
-                      <td className="py-3 px-4 font-mono tabular-nums text-zinc-500 whitespace-nowrap">
-                        {page.publishedAt}
-                      </td>
-                      <td className="py-3 px-4 text-right">
-                        <Link
-                          href={`/properties/${page.slug}`}
-                          target="_blank"
-                          className="inline-flex items-center gap-1 font-medium text-blue-900 hover:underline"
-                        >
-                          <span>Open</span>
-                          <ExternalLink className="w-3.5 h-3.5" />
-                        </Link>
+                <tbody className="divide-y divide-zinc-200 text-xs align-top">
+                  {filteredWebsitePages.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="py-10 text-center text-sm text-zinc-500">
+                        No website pages match your search filter.
                       </td>
                     </tr>
-                  ))}
+                  ) : (
+                    filteredWebsitePages.map((page, index) => (
+                      <tr key={page.path} className="hover:bg-zinc-50/70">
+                        <td className="py-4 px-4 font-mono tabular-nums text-zinc-500">
+                          {index + 1}
+                        </td>
+                        <td className="py-4 px-4 space-y-1.5">
+                          <p className="text-[11px] text-zinc-500">
+                            {page.category} · {page.locality} ·{' '}
+                            <span className="font-mono tabular-nums">{page.publishedAt}</span>
+                          </p>
+                          <p className="font-mono font-semibold text-zinc-950 break-all">
+                            {page.path}
+                          </p>
+                          <a
+                            href={page.fullUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="block font-mono text-[11px] text-blue-900 hover:underline break-all"
+                          >
+                            {page.fullUrl}
+                          </a>
+                        </td>
+                        <td className="py-4 px-4 space-y-1.5">
+                          <p className="text-sm font-medium text-zinc-950 leading-snug whitespace-normal break-words">
+                            {page.metaTitle}
+                          </p>
+                          <p className="font-mono tabular-nums text-[11px] text-zinc-500">
+                            {page.metaTitle.length} chars
+                          </p>
+                        </td>
+                        <td className="py-4 px-4 space-y-1.5">
+                          <p className="text-sm text-zinc-700 leading-relaxed whitespace-normal break-words">
+                            {page.metaDescription}
+                          </p>
+                          <p className="font-mono tabular-nums text-[11px] text-zinc-500">
+                            {page.metaDescription.length} chars
+                          </p>
+                        </td>
+                        <td className="py-4 px-4 text-right space-y-2">
+                          <Link
+                            href={page.path}
+                            target="_blank"
+                            className="inline-flex items-center justify-end gap-1 font-medium text-blue-900 hover:underline whitespace-nowrap"
+                          >
+                            <span>Open</span>
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </Link>
+                          <div>
+                            <button
+                              type="button"
+                              onClick={() => handleCopyUrl(page.fullUrl)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-medium text-zinc-800 bg-zinc-100 hover:bg-zinc-200 rounded-md transition-colors whitespace-nowrap"
+                            >
+                              {copiedUrl === page.fullUrl ? (
+                                <>
+                                  <Check className="w-3 h-3 text-emerald-700" />
+                                  <span>Copied</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Copy className="w-3 h-3" />
+                                  <span>Copy URL</span>
+                                </>
+                              )}
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
