@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, ShieldCheck, Building2, FileCheck2 } from 'lucide-react';
-import { SITE_CONFIG } from '@/lib/site-config';
+import { absoluteUrl, SITE_CONFIG } from '@/lib/site-config';
 import SafeImage from '@/components/SafeImage';
 
 export const metadata: Metadata = {
@@ -9,7 +9,23 @@ export const metadata: Metadata = {
   description:
     'Learn about Define Property, our Dadar West advisory desk, MahaRERA verification workflow, and transparent zero-brokerage developer consultation across Mumbai.',
   alternates: {
-    canonical: '/about',
+    canonical: absoluteUrl('/about'),
+  },
+  openGraph: {
+    title: 'About Define Property Mumbai | MahaRERA Advisory in Dadar West',
+    description:
+      'Independent MahaRERA-verified Mumbai residential advisory based in Dadar West.',
+    url: absoluteUrl('/about'),
+    siteName: SITE_CONFIG.brandName,
+    type: 'website',
+    images: [{ url: absoluteUrl('/images/locality-dadar.jpg'), width: 1200, height: 800 }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'About Define Property Mumbai | MahaRERA Advisory in Dadar West',
+    description:
+      'Independent MahaRERA-verified Mumbai residential advisory based in Dadar West.',
+    images: [absoluteUrl('/images/locality-dadar.jpg')],
   },
 };
 

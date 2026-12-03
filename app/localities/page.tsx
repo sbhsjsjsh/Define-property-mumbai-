@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { getAllPublishedSeoPages, MUMBAI_LOCALITIES } from '@/lib/seo-pages';
+import { absoluteUrl, SITE_CONFIG } from '@/lib/site-config';
 import SafeImage from '@/components/SafeImage';
 
 export const dynamic = 'force-dynamic';
@@ -11,7 +12,23 @@ export const metadata: Metadata = {
   description:
     'Compare 2026 residential property rates across Dadar West, Dadar East, Prabhadevi, Worli, Bandra West, Matunga East, Lower Parel, and Wadala East.',
   alternates: {
-    canonical: '/localities',
+    canonical: absoluteUrl('/localities'),
+  },
+  openGraph: {
+    title: 'Mumbai Residential Localities & Rate Guide | Define Property',
+    description:
+      'Compare 2026 residential property rates across Dadar, Prabhadevi, Worli, Bandra, Matunga, Lower Parel, and Wadala.',
+    url: absoluteUrl('/localities'),
+    siteName: SITE_CONFIG.brandName,
+    type: 'website',
+    images: [{ url: absoluteUrl('/images/locality-worli.jpg'), width: 1200, height: 800 }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Mumbai Residential Localities & Rate Guide | Define Property',
+    description:
+      'Compare 2026 residential property rates across South-Central Mumbai and Bandra.',
+    images: [absoluteUrl('/images/locality-worli.jpg')],
   },
 };
 

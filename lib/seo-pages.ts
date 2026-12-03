@@ -1,5 +1,4 @@
-import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore';
-import { db } from './firebase';
+import firebaseConfig from '../firebase-applet-config.json';
 
 export interface SeoPageSection {
   heading: string;
@@ -709,24 +708,114 @@ function mapFirestoreDocToSeoPage(data: Record<string, unknown>): SeoPropertyPag
   };
 }
 
+interface FirestoreRestValue {
+  stringValue?: string;
+  booleanValue?: boolean;
+  integerValue?: string;
+  doubleValue?: number;
+  nullValue?: null;
+  timestampValue?: string;
+  arrayValue?: { values?: FirestoreRestValue[] };
+  mapValue?: { fields?: Record<string, FirestoreRestValue> };
+}
+
+function decodeFirestoreValue(val: FirestoreRestValue | undefined): unknown {
+  if (!val) return undefined;
+  if ('stringValue' in val) return val.stringValue;
+  if ('booleanValue' in val) return val.booleanValue;
+  if ('integerValue' in val) return Number(val.integerValue);
+  if ('doubleValue' in val) return val.doubleValue;
+  if ('timestampValue' in val) return val.timestampValue;
+  if ('nullValue' in val) return null;
+  if (val.arrayValue) {
+    return (val.arrayValue.values || []).map((item) => decodeFirestoreValue(item));
+  }
+  if (val.mapValue) {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(val.mapValue.fields || {})) {
+      out[k] = decodeFirestoreValue(v);
+    }
+    return out;
+  }
+  return undefined;
+}
+
+function decodeFirestoreFields(
+  fields?: Record<string, FirestoreRestValue>
+): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  if (!fields) return out;
+  for (const [k, v] of Object.entries(fields)) {
+    out[k] = decodeFirestoreValue(v);
+  }
+  return out;
+}
+
+function getFirestoreRestBase(): string | null {
+  const projectId = firebaseConfig.projectId;
+  const dbId = firebaseConfig.firestoreDatabaseId || '(default)';
+  if (!projectId) return null;
+  return `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
+    projectId
+  )}/databases/${encodeURIComponent(dbId)}/documents`;
+}
+
 export async function getAllPublishedSeoPages(): Promise<SeoPropertyPage[]> {
   const bySlug = new Map<string, SeoPropertyPage>();
   for (const page of SEED_SEO_PAGES) {
     bySlug.set(page.slug, page);
   }
 
-  try {
-    const q = query(collection(db, 'seo_pages'), where('published', '==', true));
-    const snapshot = await getDocs(q);
-    snapshot.forEach((docSnap) => {
-      const mapped = mapFirestoreDocToSeoPage(docSnap.data() as Record<string, unknown>);
-      if (mapped && mapped.published) {
-        bySlug.set(mapped.slug, mapped);
+  const base = getFirestoreRestBase();
+  const apiKey = firebaseConfig.apiKey;
+  if (base && apiKey) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2500);
+    try {
+      const res = await fetch(
+        `${base}:runQuery?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            structuredQuery: {
+              from: [{ collectionId: 'seo_pages' }],
+              where: {
+                fieldFilter: {
+                  field: { fieldPath: 'published' },
+                  op: 'EQUAL',
+                  value: { booleanValue: true },
+                },
+              },
+            },
+          }),
+          cache: 'no-store',
+          signal: controller.signal,
+        }
+      );
+
+      if (res.ok) {
+        const rows = (await res.json()) as Array<{
+          document?: { fields?: Record<string, FirestoreRestValue> };
+        }>;
+        if (Array.isArray(rows)) {
+          for (const row of rows) {
+            if (row.document?.fields) {
+              const mapped = mapFirestoreDocToSeoPage(
+                decodeFirestoreFields(row.document.fields)
+              );
+              if (mapped && mapped.published) {
+                bySlug.set(mapped.slug, mapped);
+              }
+            }
+          }
+        }
       }
-    });
-  } catch (error) {
-    // Gracefully fall back to built-in seed pages if Firestore rules or network are momentarily unavailable during build.
-    console.warn('SEO pages Firestore fetch skipped, using seed pages:', error);
+    } catch {
+      // Gracefully serve built-in seed pages if Firestore REST request times out or is unreachable.
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   return Array.from(bySlug.values()).sort((a, b) =>
@@ -740,16 +829,40 @@ export async function getSeoPageBySlug(slug: string): Promise<SeoPropertyPage | 
     return null;
   }
 
-  try {
-    const snap = await getDoc(doc(db, 'seo_pages', cleanSlug));
-    if (snap.exists()) {
-      const mapped = mapFirestoreDocToSeoPage(snap.data() as Record<string, unknown>);
-      if (mapped && mapped.published) {
-        return mapped;
+  const base = getFirestoreRestBase();
+  const apiKey = firebaseConfig.apiKey;
+  if (base && apiKey) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2500);
+    try {
+      const res = await fetch(
+        `${base}/seo_pages/${encodeURIComponent(cleanSlug)}?key=${encodeURIComponent(
+          apiKey
+        )}`,
+        {
+          cache: 'no-store',
+          signal: controller.signal,
+        }
+      );
+
+      if (res.ok) {
+        const docJson = (await res.json()) as {
+          fields?: Record<string, FirestoreRestValue>;
+        };
+        if (docJson.fields) {
+          const mapped = mapFirestoreDocToSeoPage(
+            decodeFirestoreFields(docJson.fields)
+          );
+          if (mapped && mapped.published) {
+            return mapped;
+          }
+        }
       }
+    } catch {
+      // Fall back cleanly to built-in seed pages.
+    } finally {
+      clearTimeout(timer);
     }
-  } catch (error) {
-    console.warn('Firestore single SEO page lookup fell back to seed:', error);
   }
 
   const seed = SEED_SEO_PAGES.find((p) => p.slug === cleanSlug);

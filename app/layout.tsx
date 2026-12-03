@@ -38,6 +38,14 @@ export const metadata: Metadata = {
   alternates: {
     canonical: '/',
   },
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/icon.png', type: 'image/png', sizes: '512x512' },
+    ],
+    shortcut: '/favicon.ico',
+    apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
   openGraph: {
     title: 'Define Property Mumbai | Dadar, Worli & Bandra Real Estate Advisory',
     description:
@@ -73,34 +81,52 @@ export const metadata: Metadata = {
       'max-snippet': -1,
     },
   },
+  verification: {
+    google: 'ZS7Ji6uzAvCK4ZWV-kfNVwciVcpp0w9o9JPaGPKRc4Q',
+  },
 };
 
-const organizationSchema = {
+const structuredDataGraph = {
   '@context': 'https://schema.org',
-  '@type': 'RealEstateAgent',
-  name: SITE_CONFIG.brandName,
-  legalName: SITE_CONFIG.legalName,
-  url: SITE_CONFIG.siteUrl,
-  telephone: SITE_CONFIG.phoneDisplay,
-  email: SITE_CONFIG.email,
-  image: `${SITE_CONFIG.siteUrl}/images/hero-mumbai-skyline.jpg`,
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: 'Office 402, Shivaji Park Arcade, Gokhale Road North, Dadar West',
-    addressLocality: 'Mumbai',
-    addressRegion: 'MH',
-    postalCode: '400028',
-    addressCountry: 'IN',
-  },
-  areaServed: [
-    'Dadar West',
-    'Dadar East',
-    'Prabhadevi',
-    'Worli',
-    'Bandra West',
-    'Matunga East',
-    'Lower Parel',
-    'Wadala East',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_CONFIG.siteUrl}/#website`,
+      url: SITE_CONFIG.siteUrl,
+      name: SITE_CONFIG.brandName,
+      description: SITE_CONFIG.tagline,
+      inLanguage: 'en-IN',
+    },
+    {
+      '@type': 'RealEstateAgent',
+      '@id': `${SITE_CONFIG.siteUrl}/#organization`,
+      name: SITE_CONFIG.brandName,
+      legalName: SITE_CONFIG.legalName,
+      url: SITE_CONFIG.siteUrl,
+      logo: `${SITE_CONFIG.siteUrl}/images/define-property-logo.png`,
+      telephone: SITE_CONFIG.phoneDisplay,
+      email: SITE_CONFIG.email,
+      image: `${SITE_CONFIG.siteUrl}/images/hero-mumbai-skyline.jpg`,
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress:
+          'Office 402, Shivaji Park Arcade, Gokhale Road North, Dadar West',
+        addressLocality: 'Mumbai',
+        addressRegion: 'MH',
+        postalCode: '400028',
+        addressCountry: 'IN',
+      },
+      areaServed: [
+        'Dadar West',
+        'Dadar East',
+        'Prabhadevi',
+        'Worli',
+        'Bandra West',
+        'Matunga East',
+        'Lower Parel',
+        'Wadala East',
+      ],
+    },
   ],
 };
 
@@ -113,7 +139,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(structuredDataGraph),
+          }}
         />
       </head>
       <body

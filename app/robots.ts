@@ -9,6 +9,7 @@ export default function robots(): MetadataRoute.Robots {
         allow: '/',
       },
     ],
+    host: SITE_CONFIG.siteUrl,
     sitemap: `${SITE_CONFIG.siteUrl}/sitemap.xml`,
   };
 }

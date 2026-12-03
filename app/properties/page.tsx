@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getAllPublishedSeoPages } from '@/lib/seo-pages';
+import { absoluteUrl, SITE_CONFIG } from '@/lib/site-config';
 import PropertiesDirectoryClient from '@/components/PropertiesDirectoryClient';
 
 export const dynamic = 'force-dynamic';
@@ -10,7 +11,23 @@ export const metadata: Metadata = {
   description:
     'Browse all MahaRERA-verified 2 BHK, 3 BHK, and 4 BHK property guides across Dadar West, Prabhadevi, Worli, Bandra West, Lower Parel, Matunga, and Wadala.',
   alternates: {
-    canonical: '/properties',
+    canonical: absoluteUrl('/properties'),
+  },
+  openGraph: {
+    title: 'Mumbai Residential Properties & Locality Guides | Define Property',
+    description:
+      'Browse all MahaRERA-verified 2 BHK, 3 BHK, and 4 BHK property guides across Mumbai.',
+    url: absoluteUrl('/properties'),
+    siteName: SITE_CONFIG.brandName,
+    type: 'website',
+    images: [{ url: absoluteUrl('/images/locality-dadar.jpg'), width: 1200, height: 800 }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Mumbai Residential Properties & Locality Guides | Define Property',
+    description:
+      'Browse all MahaRERA-verified 2 BHK, 3 BHK, and 4 BHK property guides across Mumbai.',
+    images: [absoluteUrl('/images/locality-dadar.jpg')],
   },
 };
 

@@ -29,22 +29,43 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   const canonicalPath = `/properties/${page.slug}`;
+  const canonicalUrl = absoluteUrl(canonicalPath);
+  const absoluteHeroImage = absoluteUrl(page.heroImage);
 
   return {
     title: page.metaTitle,
     description: page.metaDescription,
+    keywords: [
+      `${page.bhkType} flats in ${page.locality}`,
+      `${page.locality} Mumbai real estate`,
+      `${page.microMarket} apartments`,
+      `MahaRERA projects ${page.locality}`,
+      'Define Property Mumbai',
+    ],
     alternates: {
-      canonical: canonicalPath,
+      canonical: canonicalUrl,
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        'max-image-preview': 'large',
+        'max-snippet': -1,
+      },
     },
     openGraph: {
       title: page.metaTitle,
       description: page.metaDescription,
-      url: absoluteUrl(canonicalPath),
+      url: canonicalUrl,
       type: 'article',
+      locale: 'en_IN',
+      publishedTime: page.publishedAt,
       siteName: SITE_CONFIG.brandName,
       images: [
         {
-          url: page.heroImage,
+          url: absoluteHeroImage,
           width: 1200,
           height: 800,
           alt: page.title,
@@ -55,7 +76,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       card: 'summary_large_image',
       title: page.metaTitle,
       description: page.metaDescription,
-      images: [page.heroImage],
+      images: [absoluteHeroImage],
     },
   };
 }

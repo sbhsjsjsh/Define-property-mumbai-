@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
-import { SITE_CONFIG } from '@/lib/site-config';
+import BrandLogo from '@/components/BrandLogo';
 
 const NAV_LINKS = [
   { href: '/properties', label: 'Properties' },
@@ -20,12 +20,13 @@ export default function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-zinc-200">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
-        {/* Zone 1: Single-line Brand Wordmark */}
+        {/* Zone 1: Single-line Brand Lockup */}
         <Link
           href="/"
-          className="font-display text-lg font-bold tracking-tight text-zinc-950 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-900 rounded-sm"
+          aria-label="Define Property Home"
+          className="whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-900 rounded-md"
         >
-          {SITE_CONFIG.brandName}
+          <BrandLogo variant="light" size="md" />
         </Link>
 
         {/* Zone 2: 4 Clean Single-Line Navigation Links */}

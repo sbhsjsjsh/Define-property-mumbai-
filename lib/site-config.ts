@@ -6,7 +6,7 @@ export const SITE_CONFIG = {
   // Can be overridden via NEXT_PUBLIC_SITE_URL env var without code edits.
   siteUrl: (
     process.env.NEXT_PUBLIC_SITE_URL ||
-    'https://define-property-dadar.vercel.app'
+    'https://define-property-mumbai.vercel.app'
   ).replace(/\/+$/, ''),
   phoneDisplay: '+91 98204 51190',
   phoneHref: 'tel:+919820451190',

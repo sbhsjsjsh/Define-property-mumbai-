@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { SITE_CONFIG } from '@/lib/site-config';
 import { SEED_SEO_PAGES } from '@/lib/seo-pages';
+import BrandLogo from '@/components/BrandLogo';
 
 export default function SiteFooter() {
   const featuredLinks = SEED_SEO_PAGES.slice(0, 6);
@@ -10,11 +11,8 @@ export default function SiteFooter() {
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-14 grid grid-cols-1 md:grid-cols-12 gap-10">
         {/* Column 1: Brand & MahaRERA Info */}
         <div className="md:col-span-4 space-y-4">
-          <Link
-            href="/"
-            className="font-display text-lg font-bold tracking-tight text-white inline-block"
-          >
-            {SITE_CONFIG.brandName}
+          <Link href="/" aria-label="Define Property Home" className="inline-block">
+            <BrandLogo variant="dark" size="md" />
           </Link>
           <p className="text-sm text-zinc-400 leading-relaxed max-w-sm">
             Independent residential real estate advisory covering Dadar West,

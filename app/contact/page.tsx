@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { MapPin, Phone, Mail, Clock } from 'lucide-react';
-import { SITE_CONFIG } from '@/lib/site-config';
+import { absoluteUrl, SITE_CONFIG } from '@/lib/site-config';
 import LeadInquiryForm from '@/components/LeadInquiryForm';
 
 export const metadata: Metadata = {
@@ -9,7 +9,23 @@ export const metadata: Metadata = {
   description:
     'Contact Define Property in Dadar West to request MahaRERA floor plans, direct builder price sheets, and private residential site tours across Mumbai.',
   alternates: {
-    canonical: '/contact',
+    canonical: absoluteUrl('/contact'),
+  },
+  openGraph: {
+    title: 'Contact & Book Mumbai Site Visit | Define Property Dadar',
+    description:
+      'Request verified MahaRERA floor plans, direct developer price sheets, and private site visits across Mumbai.',
+    url: absoluteUrl('/contact'),
+    siteName: SITE_CONFIG.brandName,
+    type: 'website',
+    images: [{ url: absoluteUrl('/images/hero-mumbai-skyline.jpg'), width: 1280, height: 720 }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Contact & Book Mumbai Site Visit | Define Property Dadar',
+    description:
+      'Request verified MahaRERA floor plans, direct developer price sheets, and private site visits across Mumbai.',
+    images: [absoluteUrl('/images/hero-mumbai-skyline.jpg')],
   },
 };
 
