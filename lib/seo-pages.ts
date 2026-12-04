@@ -1,5 +1,6 @@
 import firebaseConfig from '../firebase-applet-config.json';
 import { BATCH_2_SEO_PAGES } from './seo-pages-batch-2';
+import { BATCH_3_SEO_PAGES } from './seo-pages-batch-3';
 
 export interface SeoPageSection {
   heading: string;
@@ -153,6 +154,78 @@ export const MUMBAI_LOCALITIES = [
     avgRate: '₹52,000 – ₹68,000 / sq.ft',
     summary:
       'Walk-to-BKC master-planned luxury gated residences minutes from Jio World Centre, Sea Link, and international schools.',
+    image: '/images/hero-mumbai-skyline.jpg',
+  },
+  {
+    name: 'Matunga West',
+    slug: 'matunga-west',
+    avgRate: '₹48,000 – ₹58,000 / sq.ft',
+    summary:
+      'Serene Shivaji Park-bordering avenues around Ruparel College prized by upgrading families for schools and rail access.',
+    image: '/images/locality-dadar.jpg',
+  },
+  {
+    name: 'Santacruz West',
+    slug: 'santacruz-west',
+    avgRate: '₹50,000 – ₹64,000 / sq.ft',
+    summary:
+      'Low-density boutique apartments across North & South Avenue lanes 10 minutes from Mumbai Airport, Juhu, and BKC.',
+    image: '/images/locality-bandra.jpg',
+  },
+  {
+    name: 'Juhu',
+    slug: 'juhu',
+    avgRate: '₹62,000 – ₹88,000 / sq.ft',
+    summary:
+      'Prestige beachfront and JVPD Scheme residences featuring low-density privacy, green avenues, and premier schools.',
+    image: '/images/locality-bandra.jpg',
+  },
+  {
+    name: 'Chembur',
+    slug: 'chembur',
+    avgRate: '₹30,000 – ₹42,000 / sq.ft',
+    summary:
+      'Leafy gated communities around Diamond Garden and Union Park linked directly to Eastern Freeway, SCLR, and BKC.',
+    image: '/images/hero-mumbai-skyline.jpg',
+  },
+  {
+    name: 'Powai',
+    slug: 'powai',
+    avgRate: '₹38,000 – ₹54,000 / sq.ft',
+    summary:
+      'Master-planned lakeside townships across Hiranandani Gardens with top international schools, hospitals, and corporate hubs.',
+    image: '/images/hero-mumbai-skyline.jpg',
+  },
+  {
+    name: 'Andheri West',
+    slug: 'andheri-west',
+    avgRate: '₹36,000 – ₹48,000 / sq.ft',
+    summary:
+      'High-liquidity metro-connected residences across Lokhandwala, Versova, and DN Nagar with strong rental yields.',
+    image: '/images/locality-bandra.jpg',
+  },
+  {
+    name: 'Malabar Hill',
+    slug: 'malabar-hill',
+    avgRate: '₹1,10,000 – ₹1,65,000 / sq.ft',
+    summary:
+      'South Mumbai’s heritage trophy enclave along Walkeshwar and Napean Sea Road with panoramic Back Bay views and Coastal Road access.',
+    image: '/images/locality-worli.jpg',
+  },
+  {
+    name: 'Tardeo',
+    slug: 'tardeo',
+    avgRate: '₹70,000 – ₹96,000 / sq.ft',
+    summary:
+      'Iconic South Mumbai luxury sky towers bordering Pedder Road and Breach Candy overlooking Haji Ali Bay and the Racecourse.',
+    image: '/images/locality-worli.jpg',
+  },
+  {
+    name: 'Mahalaxmi',
+    slug: 'mahalaxmi',
+    avgRate: '₹58,000 – ₹82,000 / sq.ft',
+    summary:
+      'Supertall gated residences overlooking the 225-acre Mahalaxmi Racecourse and Arabian Sea with Metro Line 3 connectivity.',
     image: '/images/hero-mumbai-skyline.jpg',
   },
 ] as const;
@@ -708,6 +781,7 @@ export const SEED_SEO_PAGES: SeoPropertyPage[] = [
     source: 'seed',
   },
   ...BATCH_2_SEO_PAGES,
+  ...BATCH_3_SEO_PAGES,
 ];
 
 function mapFirestoreDocToSeoPage(data: Record<string, unknown>): SeoPropertyPage | null {
