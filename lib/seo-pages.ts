@@ -1,6 +1,7 @@
 import firebaseConfig from '../firebase-applet-config.json';
 import { BATCH_2_SEO_PAGES } from './seo-pages-batch-2';
 import { BATCH_3_SEO_PAGES } from './seo-pages-batch-3';
+import { BATCH_4_SEO_PAGES } from './seo-pages-batch-4';
 
 export interface SeoPageSection {
   heading: string;
@@ -782,6 +783,7 @@ export const SEED_SEO_PAGES: SeoPropertyPage[] = [
   },
   ...BATCH_2_SEO_PAGES,
   ...BATCH_3_SEO_PAGES,
+  ...BATCH_4_SEO_PAGES,
 ];
 
 function mapFirestoreDocToSeoPage(data: Record<string, unknown>): SeoPropertyPage | null {
