@@ -4,6 +4,7 @@ import { BATCH_3_SEO_PAGES } from './seo-pages-batch-3';
 import { BATCH_4_SEO_PAGES } from './seo-pages-batch-4';
 import { BATCH_5_SEO_PAGES } from './seo-pages-batch-5';
 import { BATCH_6_SEO_PAGES } from './seo-pages-batch-6';
+import { BATCH_7_SEO_PAGES } from './seo-pages-batch-7';
 
 export interface SeoPageSection {
   heading: string;
@@ -233,7 +234,7 @@ export const MUMBAI_LOCALITIES = [
   },
 ] as const;
 
-export const SEED_SEO_PAGES: SeoPropertyPage[] = [
+const RAW_SEED_SEO_PAGES: SeoPropertyPage[] = [
   {
     slug: '2-bhk-flats-for-sale-in-dadar-west',
     title: '2 BHK Flats for Sale in Dadar West, Mumbai',
@@ -788,7 +789,34 @@ export const SEED_SEO_PAGES: SeoPropertyPage[] = [
   ...BATCH_4_SEO_PAGES,
   ...BATCH_5_SEO_PAGES,
   ...BATCH_6_SEO_PAGES,
+  ...BATCH_7_SEO_PAGES,
 ];
+
+export function formatBrandMetaTitle(metaTitle: string): string {
+  const cleaned = metaTitle
+    .replace(/\s*\|\s*Define Property(\s+Mumbai|\s+Dadar)?\s*$/i, '')
+    .trim();
+  return `${cleaned} | Define Property`;
+}
+
+export function formatBrandMetaDescription(metaDescription: string): string {
+  const cleaned = metaDescription
+    .replace(/\s*\|\s*Define Property(\s+Mumbai|\s+Dadar)?\s*$/i, '')
+    .trim();
+  return `${cleaned} | Define Property`;
+}
+
+export function normalizeSeoPageBrandMeta(page: SeoPropertyPage): SeoPropertyPage {
+  return {
+    ...page,
+    metaTitle: formatBrandMetaTitle(page.metaTitle),
+    metaDescription: formatBrandMetaDescription(page.metaDescription),
+  };
+}
+
+export const SEED_SEO_PAGES: SeoPropertyPage[] = RAW_SEED_SEO_PAGES.map(
+  normalizeSeoPageBrandMeta
+);
 
 function mapFirestoreDocToSeoPage(data: Record<string, unknown>): SeoPropertyPage | null {
   if (typeof data.slug !== 'string' || typeof data.title !== 'string') {
@@ -799,14 +827,14 @@ function mapFirestoreDocToSeoPage(data: Record<string, unknown>): SeoPropertyPag
   const highlightsRaw = Array.isArray(data.highlights) ? data.highlights : [];
   const relatedRaw = Array.isArray(data.relatedSlugs) ? data.relatedSlugs : [];
 
-  return {
+  return normalizeSeoPageBrandMeta({
     slug: data.slug,
     title: data.title,
     metaTitle: typeof data.metaTitle === 'string' ? data.metaTitle : data.title,
     metaDescription:
       typeof data.metaDescription === 'string'
         ? data.metaDescription
-        : 'Verified Mumbai residential listings and market guide by Define Property.',
+        : 'Verified Mumbai residential listings and market guide.',
     locality: typeof data.locality === 'string' ? data.locality : 'Mumbai',
     microMarket:
       typeof data.microMarket === 'string'
@@ -843,7 +871,7 @@ function mapFirestoreDocToSeoPage(data: Record<string, unknown>): SeoPropertyPag
     published: data.published !== false,
     publishedAt: typeof data.publishedAt === 'string' ? data.publishedAt : '2026-12-02',
     source: 'firestore',
-  };
+  });
 }
 
 interface FirestoreRestValue {

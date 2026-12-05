@@ -5,16 +5,18 @@ import { absoluteUrl, SITE_CONFIG } from '@/lib/site-config';
 import SafeImage from '@/components/SafeImage';
 
 export const metadata: Metadata = {
-  title: 'About Define Property Mumbai | MahaRERA Advisory in Dadar West',
+  title: {
+    absolute: 'About Mumbai Real Estate MahaRERA Advisory in Dadar West | Define Property',
+  },
   description:
-    'Learn about Define Property, our Dadar West advisory desk, MahaRERA verification workflow, and transparent zero-brokerage developer consultation across Mumbai.',
+    'Learn about our Dadar West Mumbai real estate advisory desk, MahaRERA verification workflow, and transparent zero-brokerage developer consultation | Define Property',
   alternates: {
     canonical: absoluteUrl('/about'),
   },
   openGraph: {
-    title: 'About Define Property Mumbai | MahaRERA Advisory in Dadar West',
+    title: 'About Mumbai Real Estate MahaRERA Advisory in Dadar West | Define Property',
     description:
-      'Independent MahaRERA-verified Mumbai residential advisory based in Dadar West.',
+      'Independent MahaRERA-verified Mumbai residential advisory based in Dadar West | Define Property',
     url: absoluteUrl('/about'),
     siteName: SITE_CONFIG.brandName,
     type: 'website',
@@ -22,9 +24,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'About Define Property Mumbai | MahaRERA Advisory in Dadar West',
+    title: 'About Mumbai Real Estate MahaRERA Advisory in Dadar West | Define Property',
     description:
-      'Independent MahaRERA-verified Mumbai residential advisory based in Dadar West.',
+      'Independent MahaRERA-verified Mumbai residential advisory based in Dadar West | Define Property',
     images: [absoluteUrl('/images/locality-dadar.jpg')],
   },
 };

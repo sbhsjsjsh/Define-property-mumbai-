@@ -30,11 +30,11 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.siteUrl),
   title: {
-    default: 'Define Property Mumbai | Dadar, Worli & Bandra Real Estate Advisory',
-    template: '%s | Define Property Mumbai',
+    default: 'Mumbai Real Estate & Flats in Dadar, Worli & Bandra | Define Property',
+    template: '%s | Define Property',
   },
   description:
-    'MahaRERA-verified 2 BHK, 3 BHK, and 4 BHK residential properties across Dadar West, Prabhadevi, Worli, Bandra, and Lower Parel. Direct developer pricing and private tours.',
+    'MahaRERA-verified 2 BHK, 3 BHK, and 4 BHK residential properties across Dadar West, Prabhadevi, Worli, Bandra, and Lower Parel. Direct developer pricing and private tours | Define Property',
   alternates: {
     canonical: '/',
   },
@@ -47,9 +47,9 @@ export const metadata: Metadata = {
     apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
   },
   openGraph: {
-    title: 'Define Property Mumbai | Dadar, Worli & Bandra Real Estate Advisory',
+    title: 'Mumbai Real Estate & Flats in Dadar, Worli & Bandra | Define Property',
     description:
-      'MahaRERA-verified 2 BHK, 3 BHK, and 4 BHK residential properties across Dadar West, Prabhadevi, Worli, Bandra, and Lower Parel.',
+      'MahaRERA-verified 2 BHK, 3 BHK, and 4 BHK residential properties across Dadar West, Prabhadevi, Worli, Bandra, and Lower Parel | Define Property',
     url: SITE_CONFIG.siteUrl,
     siteName: SITE_CONFIG.brandName,
     locale: 'en_IN',
@@ -65,9 +65,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Define Property Mumbai | Dadar, Worli & Bandra Real Estate Advisory',
+    title: 'Mumbai Real Estate & Flats in Dadar, Worli & Bandra | Define Property',
     description:
-      'Explore MahaRERA-verified flats in Dadar West, Prabhadevi, Worli, and Bandra with direct developer price sheets.',
+      'Explore MahaRERA-verified flats in Dadar West, Prabhadevi, Worli, and Bandra with direct developer price sheets | Define Property',
     images: ['/images/hero-mumbai-skyline.jpg'],
   },
   robots: {

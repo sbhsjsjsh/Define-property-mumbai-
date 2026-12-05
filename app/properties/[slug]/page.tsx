@@ -33,7 +33,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const absoluteHeroImage = absoluteUrl(page.heroImage);
 
   return {
-    title: page.metaTitle,
+    title: {
+      absolute: page.metaTitle,
+    },
     description: page.metaDescription,
     keywords: [
       `${page.bhkType} flats in ${page.locality}`,

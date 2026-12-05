@@ -46,7 +46,12 @@ import {
   handleFirestoreError,
   testFirestoreConnection,
 } from '@/lib/firebase';
-import { SEED_SEO_PAGES, SeoPropertyPage } from '@/lib/seo-pages';
+import {
+  SEED_SEO_PAGES,
+  SeoPropertyPage,
+  formatBrandMetaTitle,
+  formatBrandMetaDescription,
+} from '@/lib/seo-pages';
 import { CURATED_SEO_BATCHES, generateCustom10PageBatch } from '@/lib/seo-batches';
 import { absoluteUrl, SITE_CONFIG } from '@/lib/site-config';
 import BrandLogo from '@/components/BrandLogo';
@@ -83,9 +88,9 @@ const CORE_SITE_SEO_PAGES: WebsiteSeoRow[] = [
     fullUrl: absoluteUrl('/'),
     category: 'Core Page',
     locality: 'Mumbai (Home)',
-    metaTitle: 'Define Property Mumbai | Dadar, Worli & Bandra Real Estate Advisory',
+    metaTitle: 'Mumbai Real Estate & Flats in Dadar, Worli & Bandra | Define Property',
     metaDescription:
-      'MahaRERA-verified 2 BHK, 3 BHK, and 4 BHK residential properties across Dadar West, Prabhadevi, Worli, Bandra, and Lower Parel. Direct developer pricing and private tours.',
+      'MahaRERA-verified 2 BHK, 3 BHK, and 4 BHK residential properties across Dadar West, Prabhadevi, Worli, Bandra, and Lower Parel. Direct developer pricing and private tours | Define Property',
     publishedAt: 'Core Route',
   },
   {
@@ -93,9 +98,9 @@ const CORE_SITE_SEO_PAGES: WebsiteSeoRow[] = [
     fullUrl: absoluteUrl('/properties'),
     category: 'Core Page',
     locality: 'All Mumbai',
-    metaTitle: 'Mumbai Residential Properties & Locality Guides | Define Property Mumbai',
+    metaTitle: 'Mumbai Residential Properties & Locality Guides | Define Property',
     metaDescription:
-      'Browse all MahaRERA-verified 2 BHK, 3 BHK, and 4 BHK property guides across Dadar West, Prabhadevi, Worli, Bandra West, Lower Parel, Matunga, and Wadala.',
+      'Browse all MahaRERA-verified 2 BHK, 3 BHK, and 4 BHK property guides across Dadar West, Prabhadevi, Worli, Bandra West, Lower Parel, Matunga, and Wadala | Define Property',
     publishedAt: 'Core Route',
   },
   {
@@ -103,9 +108,9 @@ const CORE_SITE_SEO_PAGES: WebsiteSeoRow[] = [
     fullUrl: absoluteUrl('/localities'),
     category: 'Core Page',
     locality: 'Mumbai Micro-Markets',
-    metaTitle: 'Mumbai Residential Localities & Micro-Market Rate Guide | Define Property Mumbai',
+    metaTitle: 'Mumbai Residential Localities & 2026 Property Rate Guide | Define Property',
     metaDescription:
-      'Compare 2026 residential property rates across Dadar West, Dadar East, Prabhadevi, Worli, Bandra West, Matunga East, Lower Parel, and Wadala East.',
+      'Compare 2026 Mumbai residential property rates across Dadar West, Dadar East, Prabhadevi, Worli, Bandra West, Matunga, Lower Parel, and Wadala | Define Property',
     publishedAt: 'Core Route',
   },
   {
@@ -113,9 +118,9 @@ const CORE_SITE_SEO_PAGES: WebsiteSeoRow[] = [
     fullUrl: absoluteUrl('/about'),
     category: 'Core Page',
     locality: 'Dadar West Office',
-    metaTitle: 'About Define Property Mumbai | MahaRERA Advisory in Dadar West',
+    metaTitle: 'About Mumbai Real Estate MahaRERA Advisory in Dadar West | Define Property',
     metaDescription:
-      'Learn about Define Property, our Dadar West advisory desk, MahaRERA verification workflow, and transparent zero-brokerage developer consultation across Mumbai.',
+      'Learn about our Dadar West Mumbai real estate advisory desk, MahaRERA verification workflow, and transparent zero-brokerage developer consultation | Define Property',
     publishedAt: 'Core Route',
   },
   {
@@ -123,9 +128,9 @@ const CORE_SITE_SEO_PAGES: WebsiteSeoRow[] = [
     fullUrl: absoluteUrl('/contact'),
     category: 'Core Page',
     locality: 'Lead Consultation',
-    metaTitle: 'Contact & Book Mumbai Site Visit | Define Property Dadar',
+    metaTitle: 'Contact & Book Mumbai Flat Site Visit in Dadar | Define Property',
     metaDescription:
-      'Contact Define Property in Dadar West to request MahaRERA floor plans, direct builder price sheets, and private residential site tours across Mumbai.',
+      'Contact our Dadar West desk to request MahaRERA floor plans, direct builder price sheets, and private residential site tours across Mumbai | Define Property',
     publishedAt: 'Core Route',
   },
 ];
@@ -274,8 +279,8 @@ export default function AdminDashboardClient() {
           return {
             slug: String(data.slug || d.id),
             title: String(data.title || ''),
-            metaTitle: String(data.metaTitle || ''),
-            metaDescription: String(data.metaDescription || ''),
+            metaTitle: formatBrandMetaTitle(String(data.metaTitle || data.title || '')),
+            metaDescription: formatBrandMetaDescription(String(data.metaDescription || '')),
             locality: String(data.locality || 'Mumbai'),
             microMarket: String(data.microMarket || data.locality || 'Mumbai'),
             bhkType: String(data.bhkType || '2 & 3 BHK'),
@@ -534,8 +539,8 @@ export default function AdminDashboardClient() {
         batch.set(ref, {
           slug: cleanSlug,
           title: page.title.slice(0, 120),
-          metaTitle: page.metaTitle.slice(0, 90),
-          metaDescription: page.metaDescription.slice(0, 180),
+          metaTitle: formatBrandMetaTitle(page.metaTitle).slice(0, 90),
+          metaDescription: formatBrandMetaDescription(page.metaDescription).slice(0, 180),
           locality: page.locality.slice(0, 80),
           microMarket: page.microMarket.slice(0, 100),
           bhkType: page.bhkType.slice(0, 40),
