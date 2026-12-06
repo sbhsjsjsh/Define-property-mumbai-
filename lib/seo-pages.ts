@@ -5,6 +5,7 @@ import { BATCH_4_SEO_PAGES } from './seo-pages-batch-4';
 import { BATCH_5_SEO_PAGES } from './seo-pages-batch-5';
 import { BATCH_6_SEO_PAGES } from './seo-pages-batch-6';
 import { BATCH_7_SEO_PAGES } from './seo-pages-batch-7';
+import { BATCH_8_SEO_PAGES } from './seo-pages-batch-8';
 
 export interface SeoPageSection {
   heading: string;
@@ -790,6 +791,7 @@ const RAW_SEED_SEO_PAGES: SeoPropertyPage[] = [
   ...BATCH_5_SEO_PAGES,
   ...BATCH_6_SEO_PAGES,
   ...BATCH_7_SEO_PAGES,
+  ...BATCH_8_SEO_PAGES,
 ];
 
 export function formatBrandMetaTitle(metaTitle: string): string {
