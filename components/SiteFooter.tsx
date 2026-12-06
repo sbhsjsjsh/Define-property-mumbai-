@@ -72,6 +72,14 @@ export default function SiteFooter() {
             </li>
             <li>
               <Link
+                href="/blog"
+                className="text-zinc-400 hover:text-white transition-colors"
+              >
+                Real Estate Blog
+              </Link>
+            </li>
+            <li>
+              <Link
                 href="/about"
                 className="text-zinc-400 hover:text-white transition-colors"
               >

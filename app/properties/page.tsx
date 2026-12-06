@@ -35,6 +35,17 @@ export const metadata: Metadata = {
 
 export default async function PropertiesIndexPage() {
   const allPages = await getAllPublishedSeoPages();
+  const summaries = allPages.map((p) => ({
+    slug: p.slug,
+    title: p.title,
+    locality: p.locality,
+    microMarket: p.microMarket,
+    bhkType: p.bhkType,
+    priceRange: p.priceRange,
+    carpetAreaRange: p.carpetAreaRange,
+    possessionStatus: p.possessionStatus,
+    summary: p.summary,
+  }));
 
   return (
     <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-10">
@@ -60,7 +71,7 @@ export default async function PropertiesIndexPage() {
         </p>
       </div>
 
-      <PropertiesDirectoryClient pages={allPages} />
+      <PropertiesDirectoryClient pages={summaries} />
     </div>
   );
 }

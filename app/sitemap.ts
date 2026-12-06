@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { SITE_CONFIG } from '@/lib/site-config';
 import { getAllPublishedSeoPages } from '@/lib/seo-pages';
+import { getAllBlogPosts } from '@/lib/blog-posts';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,6 +29,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.85,
     },
     {
+      url: `${baseUrl}/blog`,
+      lastModified: now,
+      changeFrequency: 'daily',
+      priority: 0.9,
+    },
+    {
       url: `${baseUrl}/about`,
       lastModified: now,
       changeFrequency: 'monthly',
@@ -42,6 +49,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   const seoPages = await getAllPublishedSeoPages();
+  const blogPosts = getAllBlogPosts();
 
   const dynamicSeoRoutes: MetadataRoute.Sitemap = seoPages.map((page) => ({
     url: `${baseUrl}/properties/${page.slug}`,
@@ -50,5 +58,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.85,
   }));
 
-  return [...staticRoutes, ...dynamicSeoRoutes];
+  const dynamicBlogRoutes: MetadataRoute.Sitemap = blogPosts.map((post) => ({
+    url: `${baseUrl}/blog/${post.slug}`,
+    lastModified: post.publishedAt ? new Date(post.publishedAt) : now,
+    changeFrequency: 'weekly',
+    priority: 0.8,
+  }));
+
+  return [...staticRoutes, ...dynamicSeoRoutes, ...dynamicBlogRoutes];
 }

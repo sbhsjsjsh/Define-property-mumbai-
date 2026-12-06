@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, MapPin, ShieldCheck, Building2 } from 'lucide-react';
 import { getAllPublishedSeoPages, MUMBAI_LOCALITIES } from '@/lib/seo-pages';
+import { getAllBlogPosts } from '@/lib/blog-posts';
 import { SITE_CONFIG } from '@/lib/site-config';
 import SafeImage from '@/components/SafeImage';
 import LeadInquiryForm from '@/components/LeadInquiryForm';
@@ -53,6 +54,15 @@ const BUYER_OUTCOMES = [
 export default async function HomePage() {
   const allSeoPages = await getAllPublishedSeoPages();
   const featuredGuides = allSeoPages.slice(0, 10);
+  const allBlogPosts = getAllBlogPosts();
+  const featuredBlogs = [
+    allBlogPosts[0],
+    allBlogPosts[50],
+    allBlogPosts[100],
+    allBlogPosts[200],
+    allBlogPosts[250],
+    allBlogPosts[450],
+  ].filter(Boolean);
 
   return (
     <div className="bg-[#FAFAFA]">
@@ -366,6 +376,69 @@ export default async function HomePage() {
                   className="inline-flex items-center gap-1 text-sm font-medium text-blue-900 hover:text-blue-950 whitespace-nowrap shrink-0"
                 >
                   <span>View Guide</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* Section 3B: Mumbai Buyer Research Blog Hub */}
+      <section className="max-w-[1200px] mx-auto px-4 sm:px-6 py-12 sm:py-16 border-t border-zinc-200">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div className="space-y-2">
+            <h2
+              className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-zinc-950"
+              style={{ textWrap: 'balance' }}
+            >
+              Mumbai Homebuyer Research &amp; Legal Blog
+            </h2>
+            <p className="text-sm sm:text-base text-zinc-600 max-w-2xl">
+              Practical MahaRERA checklists, redevelopment guides, hidden cost breakdowns,
+              and hyper-local commute realities across {allBlogPosts.length} editorial articles.
+            </p>
+          </div>
+          <Link
+            href="/blog"
+            className="text-sm font-medium text-blue-900 hover:text-blue-950 inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+          >
+            <span>Explore All {allBlogPosts.length} Blogs</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {featuredBlogs.map((post) => (
+            <article
+              key={post.slug}
+              className="bg-white border border-zinc-200 rounded-xl p-6 hover:border-zinc-400 transition-colors flex flex-col justify-between gap-4"
+            >
+              <div className="space-y-2.5">
+                <p className="text-xs text-zinc-500">
+                  <span className="font-medium text-blue-900">{post.category}</span>
+                  <span className="mx-1.5" aria-hidden="true">·</span>
+                  <span>{post.locality}</span>
+                </p>
+                <h3 className="font-display text-base sm:text-lg font-semibold text-zinc-950 leading-snug">
+                  <Link
+                    href={`/blog/${post.slug}`}
+                    className="hover:text-blue-900 transition-colors"
+                  >
+                    {post.title}
+                  </Link>
+                </h3>
+                <p className="text-sm text-zinc-600 leading-relaxed line-clamp-2">
+                  {post.excerpt}
+                </p>
+              </div>
+              <div className="pt-3 border-t border-zinc-100 flex items-center justify-between text-xs">
+                <span className="font-mono tabular-nums text-zinc-500">{post.readTime}</span>
+                <Link
+                  href={`/blog/${post.slug}`}
+                  className="inline-flex items-center gap-1 text-sm font-medium text-blue-900 hover:text-blue-950 whitespace-nowrap shrink-0"
+                >
+                  <span>Read Article</span>
                   <ArrowUpRight className="w-4 h-4" />
                 </Link>
               </div>

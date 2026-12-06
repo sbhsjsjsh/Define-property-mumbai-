@@ -52,6 +52,7 @@ import {
   formatBrandMetaTitle,
   formatBrandMetaDescription,
 } from '@/lib/seo-pages';
+import { ALL_BLOG_POSTS } from '@/lib/blog-posts';
 import { CURATED_SEO_BATCHES, generateCustom10PageBatch } from '@/lib/seo-batches';
 import { absoluteUrl, SITE_CONFIG } from '@/lib/site-config';
 import BrandLogo from '@/components/BrandLogo';
@@ -75,7 +76,7 @@ type AdminTab = 'inquiries' | 'seo';
 interface WebsiteSeoRow {
   path: string;
   fullUrl: string;
-  category: 'Core Page' | 'Property Guide';
+  category: 'Core Page' | 'Property Guide' | 'Blog Article';
   locality: string;
   metaTitle: string;
   metaDescription: string;
@@ -111,6 +112,16 @@ const CORE_SITE_SEO_PAGES: WebsiteSeoRow[] = [
     metaTitle: 'Mumbai Residential Localities & 2026 Property Rate Guide | Define Property',
     metaDescription:
       'Compare 2026 Mumbai residential property rates across Dadar West, Dadar East, Prabhadevi, Worli, Bandra West, Matunga, Lower Parel, and Wadala | Define Property',
+    publishedAt: 'Core Route',
+  },
+  {
+    path: '/blog',
+    fullUrl: absoluteUrl('/blog'),
+    category: 'Core Page',
+    locality: 'Research Blog Hub',
+    metaTitle: 'Mumbai Real Estate Blog, RERA Checklists & Buyer Guides | Define Property',
+    metaDescription:
+      'Read 500+ natural Mumbai real estate blog guides covering MahaRERA checklists, society redevelopment, hidden costs, Metro Line 3 impact, NRI rules, and locality comparisons | Define Property',
     publishedAt: 'Core Route',
   },
   {
@@ -189,7 +200,8 @@ export default function AdminDashboardClient() {
   const [publishMessage, setPublishMessage] = useState<string | null>(null);
   const [publishError, setPublishError] = useState<string | null>(null);
   const [seoSearch, setSeoSearch] = useState('');
-  const [seoCategoryFilter, setSeoCategoryFilter] = useState<'All' | 'Core Page' | 'Property Guide'>('All');
+  const [seoCategoryFilter, setSeoCategoryFilter] = useState<'All' | 'Core Page' | 'Property Guide' | 'Blog Article'>('All');
+  const [seoPage, setSeoPage] = useState(1);
   const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
 
   const isFirebaseAdmin =
@@ -333,7 +345,7 @@ export default function AdminDashboardClient() {
   }, [activeFirestorePages]);
 
   const allWebsitePages = useMemo<WebsiteSeoRow[]>(() => {
-    const dynamicRows: WebsiteSeoRow[] = allCombinedSeoPages.map((page) => {
+    const dynamicPropertyRows: WebsiteSeoRow[] = allCombinedSeoPages.map((page) => {
       const path = `/properties/${page.slug}`;
       return {
         path,
@@ -345,7 +357,19 @@ export default function AdminDashboardClient() {
         publishedAt: page.publishedAt,
       };
     });
-    return [...CORE_SITE_SEO_PAGES, ...dynamicRows];
+    const dynamicBlogRows: WebsiteSeoRow[] = ALL_BLOG_POSTS.map((post) => {
+      const path = `/blog/${post.slug}`;
+      return {
+        path,
+        fullUrl: absoluteUrl(path),
+        category: 'Blog Article',
+        locality: `${post.locality} · ${post.category}`,
+        metaTitle: post.metaTitle,
+        metaDescription: post.metaDescription,
+        publishedAt: post.publishedAt,
+      };
+    });
+    return [...CORE_SITE_SEO_PAGES, ...dynamicPropertyRows, ...dynamicBlogRows];
   }, [allCombinedSeoPages]);
 
   const filteredWebsitePages = useMemo(() => {
@@ -364,6 +388,14 @@ export default function AdminDashboardClient() {
       );
     });
   }, [allWebsitePages, seoSearch, seoCategoryFilter]);
+
+  const SEO_PAGE_SIZE = 50;
+  const totalSeoPages = Math.max(1, Math.ceil(filteredWebsitePages.length / SEO_PAGE_SIZE));
+  const safeSeoPage = Math.min(seoPage, totalSeoPages);
+  const paginatedWebsitePages = useMemo(() => {
+    const start = (safeSeoPage - 1) * SEO_PAGE_SIZE;
+    return filteredWebsitePages.slice(start, start + SEO_PAGE_SIZE);
+  }, [filteredWebsitePages, safeSeoPage]);
 
   const filteredInquiries = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
@@ -1293,18 +1325,24 @@ export default function AdminDashboardClient() {
                   <input
                     type="search"
                     value={seoSearch}
-                    onChange={(e) => setSeoSearch(e.target.value)}
+                    onChange={(e) => {
+                      setSeoSearch(e.target.value);
+                      setSeoPage(1);
+                    }}
                     placeholder="Filter by slug, locality, meta title, or description..."
                     className="w-full min-h-[44px] pl-9 pr-3 py-2 text-sm bg-zinc-50 border border-zinc-300 rounded-md focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-900"
                   />
                 </div>
 
                 <div className="flex flex-wrap items-center gap-1.5">
-                  {(['All', 'Core Page', 'Property Guide'] as const).map((cat) => (
+                  {(['All', 'Core Page', 'Property Guide', 'Blog Article'] as const).map((cat) => (
                     <button
                       key={cat}
                       type="button"
-                      onClick={() => setSeoCategoryFilter(cat)}
+                      onClick={() => {
+                        setSeoCategoryFilter(cat);
+                        setSeoPage(1);
+                      }}
                       className={`px-3.5 py-2 min-h-[40px] text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                         seoCategoryFilter === cat
                           ? 'bg-blue-900 text-white'
@@ -1320,16 +1358,16 @@ export default function AdminDashboardClient() {
 
             {/* Mobile-Friendly Full-Text Stacked Table View (< md) */}
             <div className="md:hidden divide-y divide-zinc-200">
-              {filteredWebsitePages.length === 0 ? (
+              {paginatedWebsitePages.length === 0 ? (
                 <div className="p-8 text-center text-sm text-zinc-500">
                   No website pages match your search filter.
                 </div>
               ) : (
-                filteredWebsitePages.map((page, index) => (
+                paginatedWebsitePages.map((page, index) => (
                   <div key={page.path} className="p-4 space-y-3.5">
                     <div className="flex items-center justify-between gap-2 text-xs text-zinc-500">
                       <span className="font-mono tabular-nums font-medium text-zinc-800">
-                        #{index + 1} · {page.category} · {page.locality}
+                        #{(safeSeoPage - 1) * SEO_PAGE_SIZE + index + 1} · {page.category} · {page.locality}
                       </span>
                       <span className="font-mono tabular-nums">{page.publishedAt}</span>
                     </div>
@@ -1420,17 +1458,17 @@ export default function AdminDashboardClient() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-200 text-xs align-top">
-                  {filteredWebsitePages.length === 0 ? (
+                  {paginatedWebsitePages.length === 0 ? (
                     <tr>
                       <td colSpan={5} className="py-10 text-center text-sm text-zinc-500">
                         No website pages match your search filter.
                       </td>
                     </tr>
                   ) : (
-                    filteredWebsitePages.map((page, index) => (
+                    paginatedWebsitePages.map((page, index) => (
                       <tr key={page.path} className="hover:bg-zinc-50/70">
                         <td className="py-4 px-4 font-mono tabular-nums text-zinc-500">
-                          {index + 1}
+                          {(safeSeoPage - 1) * SEO_PAGE_SIZE + index + 1}
                         </td>
                         <td className="py-4 px-4 space-y-1.5">
                           <p className="text-[11px] text-zinc-500">
@@ -1500,6 +1538,35 @@ export default function AdminDashboardClient() {
                 </tbody>
               </table>
             </div>
+
+            {/* Clean Pagination Bar for 760+ SEO Pages */}
+            {totalSeoPages > 1 && (
+              <div className="px-4 sm:px-6 py-4 border-t border-zinc-200 bg-zinc-50/60 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <span className="font-mono tabular-nums text-zinc-600">
+                  Showing {(safeSeoPage - 1) * SEO_PAGE_SIZE + 1}–
+                  {Math.min(safeSeoPage * SEO_PAGE_SIZE, filteredWebsitePages.length)} of{' '}
+                  {filteredWebsitePages.length} pages (Page {safeSeoPage} of {totalSeoPages})
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={safeSeoPage <= 1}
+                    onClick={() => setSeoPage((p) => Math.max(1, p - 1))}
+                    className="px-3.5 py-2 min-h-[40px] font-medium text-zinc-800 bg-white border border-zinc-300 rounded-md hover:bg-zinc-100 disabled:opacity-40"
+                  >
+                    Previous
+                  </button>
+                  <button
+                    type="button"
+                    disabled={safeSeoPage >= totalSeoPages}
+                    onClick={() => setSeoPage((p) => Math.min(totalSeoPages, p + 1))}
+                    className="px-3.5 py-2 min-h-[40px] font-medium text-zinc-800 bg-white border border-zinc-300 rounded-md hover:bg-zinc-100 disabled:opacity-40"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </section>
       )}

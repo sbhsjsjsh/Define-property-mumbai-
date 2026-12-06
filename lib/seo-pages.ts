@@ -6,6 +6,7 @@ import { BATCH_5_SEO_PAGES } from './seo-pages-batch-5';
 import { BATCH_6_SEO_PAGES } from './seo-pages-batch-6';
 import { BATCH_7_SEO_PAGES } from './seo-pages-batch-7';
 import { BATCH_8_SEO_PAGES } from './seo-pages-batch-8';
+import { BATCH_9_SEO_PAGES } from './seo-pages-batch-9';
 
 export interface SeoPageSection {
   heading: string;
@@ -792,6 +793,7 @@ const RAW_SEED_SEO_PAGES: SeoPropertyPage[] = [
   ...BATCH_6_SEO_PAGES,
   ...BATCH_7_SEO_PAGES,
   ...BATCH_8_SEO_PAGES,
+  ...BATCH_9_SEO_PAGES,
 ];
 
 export function formatBrandMetaTitle(metaTitle: string): string {
@@ -816,8 +818,16 @@ export function normalizeSeoPageBrandMeta(page: SeoPropertyPage): SeoPropertyPag
   };
 }
 
-export const SEED_SEO_PAGES: SeoPropertyPage[] = RAW_SEED_SEO_PAGES.map(
-  normalizeSeoPageBrandMeta
+const SEED_SEO_PAGE_BY_SLUG = new Map<string, SeoPropertyPage>();
+for (const rawPage of RAW_SEED_SEO_PAGES) {
+  const normalized = normalizeSeoPageBrandMeta(rawPage);
+  if (!SEED_SEO_PAGE_BY_SLUG.has(normalized.slug)) {
+    SEED_SEO_PAGE_BY_SLUG.set(normalized.slug, normalized);
+  }
+}
+
+export const SEED_SEO_PAGES: SeoPropertyPage[] = Array.from(
+  SEED_SEO_PAGE_BY_SLUG.values()
 );
 
 function mapFirestoreDocToSeoPage(data: Record<string, unknown>): SeoPropertyPage | null {
@@ -1033,8 +1043,7 @@ export async function getSeoPageBySlug(slug: string): Promise<SeoPropertyPage | 
     }
   }
 
-  const seed = SEED_SEO_PAGES.find((p) => p.slug === cleanSlug);
-  return seed || null;
+  return SEED_SEO_PAGE_BY_SLUG.get(cleanSlug) || null;
 }
 
 export function getRelatedPages(
