@@ -264,7 +264,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
             </ul>
           </section>
 
-          {/* Natural Long-Form Blog Sections */}
+          {/* Natural Long-Form Blog Sections with H2 & H3 Hierarchy */}
           <div className="space-y-9">
             {post.sections.map((section, idx) => (
               <section key={idx} className="space-y-4">
@@ -281,6 +281,20 @@ export default async function BlogArticlePage({ params }: PageProps) {
                     </p>
                   ))}
                 </div>
+                {section.subsections && section.subsections.length > 0 && (
+                  <div className="space-y-4 pt-2 pl-4 border-l-2 border-zinc-200">
+                    {section.subsections.map((sub, sIdx) => (
+                      <div key={sIdx} className="space-y-1.5">
+                        <h3 className="font-display text-base sm:text-lg font-semibold text-zinc-900 leading-snug">
+                          {sub.heading}
+                        </h3>
+                        <p className="text-sm sm:text-base text-zinc-700 leading-[1.75]">
+                          {sub.body}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </section>
             ))}
           </div>
@@ -380,7 +394,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
               href="/blog"
               className="text-sm font-medium text-blue-900 hover:text-blue-950 whitespace-nowrap shrink-0"
             >
-              Browse All 500 Blog Articles
+              Browse All 3,500+ Blog Articles
             </Link>
           </div>
 

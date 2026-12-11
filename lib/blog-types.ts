@@ -28,9 +28,15 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
   'Budget & Negotiation',
 ];
 
+export interface BlogSubSection {
+  heading: string;
+  body: string;
+}
+
 export interface BlogSection {
   heading: string;
   paragraphs: string[];
+  subsections?: BlogSubSection[];
 }
 
 export interface BlogFaq {
@@ -38,7 +44,7 @@ export interface BlogFaq {
   answer: string;
 }
 
-export interface BlogPost {
+export interface BlogIndexItem {
   slug: string;
   title: string;
   targetKeyword: string;
@@ -48,14 +54,17 @@ export interface BlogPost {
   locality: string;
   readTime: string;
   publishedAt: string;
-  heroImage: string;
   excerpt: string;
+  relatedPropertySlug: string;
+}
+
+export interface BlogPost extends BlogIndexItem {
+  heroImage: string;
   intro: string;
   keyTakeaways: string[];
   sections: BlogSection[];
   insiderTip: string;
   faqs: BlogFaq[];
-  relatedPropertySlug: string;
   relatedPropertyLabel: string;
 }
 

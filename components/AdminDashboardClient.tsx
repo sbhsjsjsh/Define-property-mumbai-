@@ -121,7 +121,7 @@ const CORE_SITE_SEO_PAGES: WebsiteSeoRow[] = [
     locality: 'Research Blog Hub',
     metaTitle: 'Mumbai Real Estate Blog, RERA Checklists & Buyer Guides | Define Property',
     metaDescription:
-      'Read 500+ natural Mumbai real estate blog guides covering MahaRERA checklists, society redevelopment, hidden costs, Metro Line 3 impact, NRI rules, and locality comparisons | Define Property',
+      'Read 3,500+ natural Mumbai real estate blog guides covering MahaRERA checklists, society redevelopment, hidden costs, Metro Line 3 impact, NRI rules, and locality comparisons | Define Property',
     publishedAt: 'Core Route',
   },
   {
